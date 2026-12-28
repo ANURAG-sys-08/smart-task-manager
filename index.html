@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Smart Task Manager</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Mobile Sidebar Overlay -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo">TF</div>
+        <span class="brand-name">TaskFlow</span>
+      </div>
+
+      <nav class="nav-menu" aria-label="Task Filters">
+        <p class="nav-label">VIEWS</p>
+        <button class="nav-item active" data-filter="all">
+          <span class="nav-icon">📋</span>
+          <span>All Tasks</span>
+          <span class="nav-badge" id="badgeAll">0</span>
+        </button>
+        <button class="nav-item" data-filter="pending">
+          <span class="nav-icon">⏳</span>
+          <span>Pending</span>
+          <span class="nav-badge" id="badgePending">0</span>
+        </button>
+        <button class="nav-item" data-filter="completed">
+          <span class="nav-icon">✅</span>
+          <span>Completed</span>
+          <span class="nav-badge" id="badgeCompleted">0</span>
+        </button>
+        <button class="nav-item" data-filter="high">
+          <span class="nav-icon">🔥</span>
+          <span>High Priority</span>
+          <span class="nav-badge" id="badgeHigh">0</span>
+        </button>
+        <button class="nav-item" data-filter="today">
+          <span class="nav-icon">📅</span>
+          <span>Today</span>
+          <span class="nav-badge" id="badgeToday">0</span>
+        </button>
+        <button class="nav-item" data-filter="overdue">
+          <span class="nav-icon">⚠️</span>
+          <span>Overdue</span>
+          <span class="nav-badge badge-danger" id="badgeOverdue">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p>Built with Vanilla JS & LocalStorage</p>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-content">
+      <!-- Top Header -->
+      <header class="header">
+        <div class="header-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle menu">☰</button>
+          <div>
+            <h1 id="pageTitle">All Tasks</h1>
+            <p class="current-date" id="currentDate"></p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="openModalBtn">+ New Task</button>
+        </div>
+      </header>
+
+      <!-- Statistics Grid -->
+      <section class="stats-grid" aria-label="Task Statistics">
+        <div class="stat-card">
+          <span class="stat-label">Total Tasks</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Completed</span>
+          <strong class="stat-value text-success" id="statCompleted">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Pending</span>
+          <strong class="stat-value text-warning" id="statPending">0</strong>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Overdue</span>
+          <strong class="stat-value text-danger" id="statOverdue">0</strong>
+        </div>
+      </section>
+
+      <!-- Toolbar: Search -->
+      <section class="toolbar">
+        <div class="search-wrapper">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Search tasks by title..."
+            autocomplete="off"
+          />
+          <button class="clear-search-btn hidden" id="clearSearchBtn" aria-label="Clear search">✕</button>
+        </div>
+        <div class="result-count" id="resultCount">0 tasks</div>
+      </section>
+
+      <!-- Tasks Container -->
+      <section class="tasks-list" id="tasksList" aria-live="polite"></section>
+
+      <!-- Empty State -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">🗂️</div>
+        <h3 id="emptyTitle">No tasks found</h3>
+        <p id="emptyMessage">Click "+ New Task" to create your first task and stay organized.</p>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add / Edit Task Modal -->
+  <div class="modal-backdrop hidden" id="taskModal">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h2 id="modalTitle">Create New Task</h2>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Close modal">✕</button>
+      </div>
+      <form id="taskForm" novalidate>
+        <input type="hidden" id="taskId" />
+
+        <div class="form-group">
+          <label for="taskTitle">Task Title <span class="required">*</span></label>
+          <input type="text" id="taskTitle" placeholder="e.g., Finish quarterly report" maxlength="100" />
+          <small class="error-text hidden" id="titleError">Please enter a task title.</small>
+        </div>
+
+        <div class="form-group">
+          <label for="taskDescription">Description</label>
+          <textarea id="taskDescription" rows="3" placeholder="Add details, links, or notes..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskPriority">Priority</label>
+            <select id="taskPriority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="taskDueDate">Due Date</label>
+            <input type="date" id="taskDueDate" />
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" id="cancelModalBtn">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskBtn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
